@@ -79,6 +79,11 @@ td input{width:5.5em;min-height:38px;padding:6px 8px;text-align:right}
 .todo li:first-child::before{background:var(--org);color:#2a1600}
 .todo .c{font-weight:800;white-space:nowrap;text-align:right}
 .todo small{display:block;color:var(--soft);font-size:13px}
+.todo .c{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.todo button.done{min-height:36px;padding:6px 12px;font-size:14px;background:var(--leek);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--leek) 55%,#000)}
+.todo li:first-child button.done{background:var(--org);color:#2a1600;box-shadow:0 3px 0 color-mix(in srgb,var(--org) 55%,#000)}
+.undo{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--leekbg);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-weight:700}
+.undo button{min-height:36px;padding:6px 12px}
 .line{background:var(--bar);border-radius:16px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;background-image:repeating-linear-gradient(90deg,var(--bar) 0 22px,var(--bar2) 22px 26px)}
 .st{background:linear-gradient(#8e99a7,#67717d);border-radius:12px;padding:10px;color:#fff;border:2px solid #4a525c;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #22252b}
 .st.final{background:linear-gradient(#78c94f,#3d9524);border-color:#2c6c19}
@@ -129,7 +134,7 @@ h2{font-size:26px}
 .card{padding:14px}
 #inst{flex-basis:100%;margin-left:0}
 #side{position:static}
-.brand{font-size:20px}table{font-size:14px}.line{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.st .lv{font-size:18px}.todo li{grid-template-columns:28px minmax(0,1fr)}.todo .c{grid-column:2;text-align:left}}
+.brand{font-size:20px}table{font-size:14px}.line{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.st .lv{font-size:18px}.todo li{grid-template-columns:28px minmax(0,1fr)}.todo .c{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .35s}}
 </style>
 </head>
@@ -172,6 +177,16 @@ h2{font-size:26px}
 <div class="field"><label for="pbelt">Bant Hızı</label><input id="pbelt" type="number" min="0" max="30" value="0"></div>
 </div>
 <label class="chk"><input type="checkbox" id="credit"> Yan ürünleri geri kullan (vinç ya da doğru sıra gerekir)</label>
+<div class="grp">Verilerim</div>
+<p class="hint" id="saveInfo">Girdiğin her şey bu tarayıcıya otomatik kaydedilir.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="bkSave" class="ghost">Yedekle</button><button type="button" id="bkOpen" class="ghost">Geri yükle</button></div>
+<div id="bkBox" hidden style="margin-top:10px">
+<label for="bkText" class="hint">Yedek kodunu yapıştır ya da dosya seç:</label>
+<textarea id="bkText" rows="3" style="width:100%;font:13px/1.4 monospace;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);padding:8px"></textarea>
+<input type="file" id="bkFile" accept=".json,application/json,text/plain" style="margin:6px 0">
+<button type="button" id="bkLoad">Yükle</button>
+</div>
+<p class="hint" id="bkMsg"></p>
 </form></aside>
 
 <div id="content">
@@ -180,7 +195,9 @@ h2{font-size:26px}
 <div class="figs" id="nowFigs"></div>
 <div class="alert" id="nowWhy"></div>
 <div class="cols">
-<div class="card"><h3>Yapılacaklar</h3><ol class="todo" id="nowSteps"></ol><p class="hint" style="margin-top:8px">Turuncu: ilk yapacağın. Bedeller formülle hesaplanır (≈).</p></div>
+<div class="card"><h3>Yapılacaklar</h3>
+<div class="undo" id="undoBar" hidden><span id="undoTxt"></span><button type="button" id="undoBtn" class="ghost">Geri al</button></div>
+<ol class="todo" id="nowSteps"></ol><p class="hint" style="margin-top:8px">Oyunda yaptığın işin yanındaki <b>Yaptım</b>'a bas: seviyeler kendiliğinden güncellenir ve liste yeniden hesaplanır. Alttaki bir satıra basarsan üstündekiler de yapıldı sayılır. Bedeller formülle hesaplanır (≈).</p></div>
 <form class="card" id="nowForm">
 <h3>Oyundaki durumun</h3>
 <div class="scroll"><table id="nowSt"></table></div>
@@ -372,25 +389,26 @@ function analyze(s){if(s.farm&&s.farm.some(x=>x>0))s={...s,leek:farmSupply(s.far
  const b=lim.reduce((a,x)=>x.rate<a.rate?x:a);return {rate:b.rate,b,lim,ch,f,u,leekUnit:u.need.Leek}}
 function nextSteps(s0,target,max){const s=JSON.parse(JSON.stringify(s0));const out=[];let total=0;
  for(let i=0;i<max;i++){const a=analyze(s);if(target&&a.rate>=target)break;const b=a.b;let step;
-  if(b.kind==="missing"){const used=a.ch.reduce((x,n)=>x+(s.cnt[n]||0),0);step={txt:`${TR[b.n]} istasyonunu kur`,cost:STCOST(used),f:()=>{s.cnt[b.n]=1;s.lvl[b.n]=1}}}
-  else if(b.kind==="prod"){const L=s.lvl[b.n]||1,c=s.cnt[b.n];step={txt:`${TR[b.n]}: ${c>1?c+" istasyonu da ":""}Lvl ${L} → ${L+1}`,cost:stUpCost(L)*c,f:()=>{s.lvl[b.n]=L+1}}}
+  if(b.kind==="missing"){const used=a.ch.reduce((x,n)=>x+(s.cnt[n]||0),0);step={txt:`${TR[b.n]} istasyonunu kur`,cost:STCOST(used),ch:{k:"cnt",n:b.n,v:1},f:()=>{s.cnt[b.n]=1;s.lvl[b.n]=1}}}
+  else if(b.kind==="prod"){const L=s.lvl[b.n]||1,c=s.cnt[b.n];step={txt:`${TR[b.n]}: ${c>1?c+" istasyonu da ":""}Lvl ${L} → ${L+1}`,cost:stUpCost(L)*c,ch:{k:"lvl",n:b.n,v:L+1},f:()=>{s.lvl[b.n]=L+1}}}
   else if(b.kind==="in"||b.kind==="out"){const io=RI[b.n][b.kind==="in"?1:2];const p=Object.keys(io).reduce((x,y)=>io[x]/2**(s.box[x]||0)>=io[y]/2**(s.box[y]||0)?x:y);const k=s.box[p]||0;
-   step={txt:`${TR[p]} kutusu: seviye ${k} → ${k+1} (${TR[b.n]} ${b.kind==="in"?"giriş":"çıkış"} kolu dolu)`,cost:boxCost(p,k),f:()=>{s.box[p]=k+1}}}
+   step={txt:`${TR[p]} kutusu: seviye ${k} → ${k+1} (${TR[b.n]} ${b.kind==="in"?"giriş":"çıkış"} kolu dolu)`,cost:boxCost(p,k),ch:{k:"box",n:p,v:k+1},f:()=>{s.box[p]=k+1}}}
   else if(b.kind==="belt"){const p=P.reduce((x,y)=>a.f[x]/2**(s.box[x]||0)>=a.f[y]/2**(s.box[y]||0)?x:y),k=s.box[p]||0,cb=boxCost(p,k);
-   if(s.belt<39&&speedCost(s.belt)<cb){const l=s.belt;step={txt:`Bant Hızı +5%: seviye ${l} → ${l+1}`,cost:speedCost(l),f:()=>{s.belt=l+1}}}
-   else step={txt:`${TR[p]} kutusu: seviye ${k} → ${k+1} (bant dolu)`,cost:cb,f:()=>{s.box[p]=k+1}}}
+   if(s.belt<39&&speedCost(s.belt)<cb){const l=s.belt;step={txt:`Bant Hızı +5%: seviye ${l} → ${l+1}`,cost:speedCost(l),ch:{k:"belt",v:l+1},f:()=>{s.belt=l+1}}}
+   else step={txt:`${TR[p]} kutusu: seviye ${k} → ${k+1} (bant dolu)`,cost:cb,ch:{k:"box",n:p,v:k+1},f:()=>{s.box[p]=k+1}}}
   else if(s.farm&&s.farm.some(x=>x>0)){const fb=farmBest(s.farm);if(!fb){out.push({txt:"Bütün çiftlikler açık; yükseltmeye devam et",cost:NaN,rate:a.rate});break}
-   step={txt:fb.L===0?`Çiftlik ${fb.i+1}'i aç`:`Çiftlik ${fb.i+1}: Lvl ${fb.L} → ${fb.L+1}`,cost:fb.c,f:()=>{s.farm[fb.i]=fb.L+1}}}
+   step={txt:fb.L===0?`Çiftlik ${fb.i+1}'i aç`:`Çiftlik ${fb.i+1}: Lvl ${fb.L} → ${fb.L+1}`,cost:fb.c,ch:{k:"farm",n:fb.i,v:fb.L+1},f:()=>{s.farm[fb.i]=fb.L+1}}}
   else{out.push({txt:"Çiftlikleri yükselt ya da yeni çiftlik aç (pırasa yetmiyor)",cost:NaN,rate:a.rate});break}
-  step.f();total+=step.cost;out.push({txt:step.txt,cost:step.cost,total,rate:analyze(s).rate})}
+  step.f();total+=step.cost;out.push({txt:step.txt,cost:step.cost,ch:step.ch,total,rate:analyze(s).rate})}
  return out}
 </script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const nf=new Intl.NumberFormat("en-US",{maximumFractionDigits:2,useGrouping:false});
-const SUF=[[1e33,"Dc"],[1e30,"No"],[1e27,"Oc"],[1e24,"Sp"],[1e21,"Sx"],[1e18,"Qi"],[1e15,"Qa"],[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e3,"K"]];
-const fmt=x=>{if(!isFinite(x))return "∞";const a=Math.abs(x);if(a===0)return "0";if(a<.01)return x.toExponential(1);if(a<1e3)return nf.format(a>=100?Math.round(x):x);for(const [v,s]of SUF)if(a>=v){const y=x/v;return (y>=100?Math.round(y):nf.format(Math.round(y*10)/10))+s}return x.toExponential(2)};
+const ending=n=>{if(n<=0)return "";if(n<=3)return ["","K","M","B"][n];let i=n-4,len=1,span=26;while(i>=span){i-=span;len++;span*=26}let s="";for(let k=0;k<len;k++){s=String.fromCharCode(97+i%26)+s;i=Math.floor(i/26)}return s};
+const fmt=x=>{if(!isFinite(x))return "∞";const a=Math.abs(x);if(a===0)return "0";if(a<.01)return x.toExponential(1);if(a<1e3)return nf.format(a>=100?Math.round(x):x);
+ let n=Math.floor(Math.log10(a)/3),y=x/10**(3*n);if(Math.abs(Math.round(y*100)/100)>=1000){n++;y/=1000}return nf.format(Math.round(y*100)/100)+ending(n)};
 const r2=x=>nf.format(Math.round(x*100)/100);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const opts=P.slice(1).map(p=>`<option value="${p}">${TR[p]}</option>`).join("");
@@ -411,7 +429,7 @@ function drawLine(){const o=cfg();$("tvalL").textContent=o.mode==="lvl"?"Seviye"
  const fm2=farmMulti(r.leekNeed*(1+.05*o.pleek),o.pleek),pl=1+.05*o.pleek;
  $("farmBox").innerHTML=`<p>Gereken: <b>${fmt(r.leekNeed*pl)} pırasa/sn</b>. En ucuz dağılım (oyunun kendi alma mantığıyla: her adımda bedeline göre en çok pırasa veren):</p><div class="scroll"><table><tr><th>Çiftlik</th><th class="r">Lvl</th><th class="r">Pırasa/sn</th></tr>${fm2.fl.map((L,i)=>L?`<tr><td>Çiftlik ${i+1}</td><td class="r">${L}</td><td class="r">${fmt(farmOut(i,L)*pl)}</td></tr>`:"").join("")}<tr><td><b>Toplam</b></td><td></td><td class="r"><b>${fmt(fm2.supply)}</b></td></tr></table></div><p class="hint">Çiftlikler sırayla açılır: Çiftlik 1 ilk satın aldığın otomatik çiftlik. Toplam bedel ≈ ${fmt(fm2.cost)}. Son çiftlik genelde üretimin neredeyse tamamını verir; eskileri yükseltmek ucuz kalmaz.</p>`;}
 
-let NOW=store.get("pirasa-now",null),nowKey="";
+let NOW=store.get("pirasa-now",null),nowKey="",LAST=[],UNDO=null;
 function recFill(){const o={...cfg(),mode:"rate",val:Math.max(.01,$("mode").value==="rate"?num("tval"):1)};const r=line(o);NOW.cnt={};NOW.lvl={};NOW.box={};for(const s of r.st){NOW.cnt[s.n]=s.c;NOW.lvl[s.n]=s.L}for(const p of r.used)NOW.box[p]=r.k[p]}
 if(!NOW||!NOW.cnt){NOW={cnt:{},lvl:{},box:{}};recFill();for(const n in NOW.lvl)NOW.lvl[n]=Math.max(1,NOW.lvl[n]-2);for(const p in NOW.box)NOW.box[p]=Math.max(0,NOW.box[p]-1)}
 const saveNow=()=>store.set("pirasa-now",NOW);
@@ -427,8 +445,8 @@ function drawNow(){nowTables();const o=cfg();const s={...o,cnt:NOW.cnt,lvl:NOW.l
  $("nowFigs").innerHTML=fig(fmt(a.rate)+"/sn","şu an "+TR[o.t])+fig(target?fmt(target)+"/sn":"—","hedef")+fig(target?Math.min(999,Math.round(a.rate/target*100))+"%":"—","hedefin ne kadarı")+fig(`${used} / ${sl}`,"istasyon yeri",used>sl);
  const why={missing:`<b>${TR[b.n||o.t]}</b> istasyonu yok, hat son ürüne ulaşmıyor.`,prod:`Seni yavaşlatan: <b>${TR[b.n]}</b> istasyonunun seviyesi.`,in:`Seni yavaşlatan: <b>${TR[b.n]}</b> giriş kolu. Girdi kutuları küçük.`,out:`Seni yavaşlatan: <b>${TR[b.n]}</b> çıkış kolu. Ürün kutusu küçük.`,belt:"Seni yavaşlatan: bant. Üzerinde çok kutu var.",leek:"Seni yavaşlatan: çiftlikler. Pırasa yetmiyor."}[b.kind];
  const done=target&&a.rate>=target;$("nowWhy").className="alert"+(done?" ok":"");$("nowWhy").innerHTML=done?"Hedefe ulaşıyorsun. Hedefi yükselt ya da Prestij zamanı sekmesine bak.":why;
- const st=nextSteps(s,target,12);
- $("nowSteps").innerHTML=st.length?st.map(x=>`<li><span>${x.txt}<small>sonra ${fmt(x.rate)}/sn</small></span><span class="c">${isNaN(x.cost)?"":"≈ "+fmt(x.cost)}</span></li>`).join("")+(!isNaN(st[st.length-1].cost)?`<li class="tot"><span><b>Toplam</b></span><span class="c">≈ ${fmt(st[st.length-1].total)}</span></li>`:""):'<li><span>Yapacak bir şey yok, hedefe ulaşıyorsun.</span><span></span></li>';}
+ const st=nextSteps(s,target,12);LAST=st;
+ $("nowSteps").innerHTML=st.length?st.map((x,i)=>`<li><span>${x.txt}<small>sonra ${fmt(x.rate)}/sn</small></span><span class="c">${isNaN(x.cost)?"":"≈ "+fmt(x.cost)}${x.ch?`<button type="button" class="done" data-i="${i}" title="${i?"Bu ve üstündekileri yaptım":"Bunu yaptım"}">Yaptım</button>`:""}</span></li>`).join("")+(!isNaN(st[st.length-1].cost)?`<li class="tot"><span><b>Toplam</b></span><span class="c">≈ ${fmt(st[st.length-1].total)}</span></li>`:""):'<li><span>Yapacak bir şey yok, hedefe ulaşıyorsun.</span><span></span></li>';}
 
 function drawCoins(){const c=coinPlan(num("budget"),$("ctgt").value,$("spare").checked),t=$("ctgt").value;
  const name=k=>({maxf:"Maks. Fabrika",fab:"Fabrika Üretimi",leek:"Pırasa Üretimi",happy:"Mutlu Müşteriler",grab:"Alma Hızı",belt:"Bant Hızı"})[k]||"Ürün yükseltmesi · "+TR[k.slice(3)];
@@ -455,11 +473,30 @@ const drawAll=()=>{sumSet();drawLine();drawNow();drawCoins();drawPres()};
 $("setForm").addEventListener("input",()=>{saveSet();sumSet();drawLine();drawNow()});
 $("mode").addEventListener("change",()=>{$("tval").value=$("mode").value==="lvl"?50:20;saveSet();drawLine();drawNow()});
 $("nowForm").addEventListener("input",e=>{const el=e.target;if(el.dataset.k){NOW[el.dataset.k][el.dataset.n]=parseFloat(el.value)||0;saveNow()}else saveSet();drawNow()});
+$("nowSteps").addEventListener("click",e=>{const b=e.target.closest("button.done");if(!b)return;const upto=+b.dataset.i;
+ UNDO={now:JSON.parse(JSON.stringify(NOW)),belt:$("belt").value};let n=0;
+ for(let i=0;i<=upto&&i<LAST.length;i++){const c=LAST[i].ch;if(!c)continue;n++;
+  if(c.k==="cnt"){NOW.cnt[c.n]=c.v;NOW.lvl[c.n]=Math.max(1,NOW.lvl[c.n]||1)}
+  else if(c.k==="lvl")NOW.lvl[c.n]=c.v;else if(c.k==="box")NOW.box[c.n]=c.v;
+  else if(c.k==="farm"){if(!NOW.farm)NOW.farm=[0,0,0,0,0,0,0,0];NOW.farm[c.n]=c.v}
+  else if(c.k==="belt"){$("belt").value=c.v;saveSet();sumSet();drawLine()}}
+ saveNow();nowTables(true);drawNow();$("undoBar").hidden=false;$("undoTxt").textContent=n>1?`${n} adım işlendi.`:"Adım işlendi."});
+$("undoBtn").addEventListener("click",()=>{if(!UNDO)return;NOW=UNDO.now;$("belt").value=UNDO.belt;UNDO=null;saveNow();saveSet();sumSet();nowTables(true);drawLine();drawNow();$("undoBar").hidden=true});
 $("fillRec").addEventListener("click",()=>{recFill();const o=cfg(),r=line({...o,mode:"rate",val:Math.max(.01,o.mode==="rate"?o.val:1)});NOW.farm=farmMulti(r.leekNeed*(1+.05*o.pleek),o.pleek).fl;saveNow();nowTables(true);drawNow()});
 $("fillZero").addEventListener("click",()=>{NOW={cnt:{},lvl:{},box:{},farm:[0,0,0,0,0,0,0,0]};saveNow();nowTables(true);drawNow()});
 $("coinForm").addEventListener("input",()=>{saveSet();drawCoins()});
 $("presForm").addEventListener("input",()=>{saveSet();drawPres()});
 for(const f of document.querySelectorAll("form"))f.addEventListener("submit",e=>e.preventDefault());
+const bkMsg=t=>{$("bkMsg").textContent=t};
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`};
+$("bkSave").addEventListener("click",async()=>{saveSet();saveNow();const data=JSON.stringify({v:1,set:store.get("pirasa-set",{}),now:store.get("pirasa-now",null),tab:store.get("pirasa-tab","durum")});
+ let ok=[];try{await navigator.clipboard.writeText(data);ok.push("kod panoya kopyalandı")}catch(e){}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=`pirasa-yedek-${stamp()}.json`;document.body.appendChild(a);a.click();a.remove();ok.push("dosya indirildi")}catch(e){}
+ if(!ok.length){$("bkBox").hidden=false;$("bkText").value=data;bkMsg("Aşağıdaki kodu kopyalayıp bir yere sakla.")}else bkMsg("Yedek: "+ok.join(", ")+".")});
+$("bkOpen").addEventListener("click",()=>{$("bkBox").hidden=!$("bkBox").hidden});
+$("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];if(f)$("bkText").value=await f.text()});
+$("bkLoad").addEventListener("click",()=>{try{const d=JSON.parse($("bkText").value);if(!d||!d.set)throw 0;store.set("pirasa-set",d.set);if(d.now)store.set("pirasa-now",d.now);if(d.tab)store.set("pirasa-tab",d.tab);bkMsg("Yüklendi, sayfa yenileniyor…");setTimeout(()=>location.reload(),400)}catch(err){bkMsg("Bu kod geçerli bir yedek değil.")}});
+{let has=false;try{has=!!localStorage.getItem("pirasa-now")}catch(e){$("saveInfo").textContent="Bu tarayıcı kayda izin vermiyor; çıkmadan önce Yedekle'ye bas."}if(has)$("saveInfo").textContent="Önceki girdilerin yüklendi. Her değişiklik otomatik kaydedilir."}
 const VIEWS=["durum","hat","harcama","zaman","rehber"],FULL=["harcama","zaman","rehber"];
 function show(v){if(!VIEWS.includes(v))v="durum";
  for(const x of VIEWS)$("v-"+x).classList.toggle("on",x===v);
