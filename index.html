@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pırasa Fabrikası Rehberi</title>
+<meta name="theme-color" content="#2c2f36">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pırasa Rehber">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -264,6 +271,12 @@ h2{font-size:26px}
 <div>
 <div class="card"><h3>Ürün sırası</h3><p class="hint">Değer: ürün, içindeki pırasayı tek tek satmaktan kaç kat fazla kazandırır. Fiyat: o sıradaki yeni istasyonun bedeli.</p><div class="scroll"><table id="ladderT"></table></div></div>
 <div class="note"><b>Yerleşim.</b> İstasyonları bant akış yönünde tarif sırasıyla diz; üretici, tüketicisinden önce gelsin. Yan ürün (Altın → Çorba, Ultra → Pırasa, Rafine → Varil) kullanılacaksa tüketen sonra gelsin ya da Vinç geri taşısın. "Giriş / Çıkış Yönünü Değiştir" ile kolları bandın doğru tarafına çevir.</div>
+<details id="pwaHelp" open><summary>Telefona uygulama olarak kur</summary><ul>
+<li><b>Android (Chrome):</b> sayfa açıkken üstteki <b>Uygulamayı yükle</b> düğmesine bas. Düğme yoksa sağ üstteki ⋮ menüsünden <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç.</li>
+<li><b>iPhone (Safari):</b> paylaş düğmesi → <b>Ana Ekrana Ekle</b>.</li>
+<li>Kurduktan sonra internetsiz de açılır. Girdiğin değerler telefonda saklanır.</li>
+<li><b>Oyunla yan yana:</b> Android'de son uygulamalar ekranında oyunun simgesine dokun → <b>Bölünmüş ekran</b> (ya da <b>Açılır pencere</b>) seç, diğer yarıya Pırasa Rehber'i aç. Oyunda bir şeyi yapınca <b>Yaptım</b>'a bas.</li>
+</ul></details>
 <details><summary>Formüller</summary><ul>
 <li>İstasyon hızı (tarif/sn) = 2<sup>Lvl−1</sup> ÷ (ham pırasa × zorluk) × (1 + 0,05 × Fabrika Üretimi).</li>
 <li>Giriş kolu: git + dön, her biri 0,4 sn ÷ (1 + 0,075 × Alma) ÷ (1 + 0,05 × prestij Alma). Çıkış kolu sadece prestij Alma'dan etkilenir: prestijsiz 1,25 kutu/sn.</li>
@@ -506,6 +519,14 @@ for(const a of document.querySelectorAll(".tabs a"))a.addEventListener("click",e
 window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
 show(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):store.get("pirasa-tab","durum"));drawAll();
 
+{const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ const onWeb=(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname)&&window.top===window;
+ if(onWeb&&"serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ let deferred=null;const btn=$("inst");
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(standalone)return;btn.hidden=false;btn.textContent="Uygulamayı yükle";
+  btn.onclick=async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;if(r&&r.outcome==="accepted")btn.hidden=true}});
+ window.addEventListener("appinstalled",()=>{btn.hidden=true});
+ if(onWeb&&!standalone&&/Android|iPhone|iPad/i.test(navigator.userAgent))setTimeout(()=>{if(btn.hidden){btn.hidden=false;btn.textContent="Telefona nasıl kurulur?";btn.onclick=()=>{location.hash="rehber";show("rehber");const el=$("pwaHelp");if(el){el.open=true;el.scrollIntoView({behavior:"smooth"})}}}},2500);}
 function drawIcon(){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
  const bg=g.createLinearGradient(0,0,0,256);bg.addColorStop(0,"#57b236");bg.addColorStop(1,"#2e7d1a");g.fillStyle=bg;g.beginPath();g.roundRect(0,0,256,256,56);g.fill();
  g.fillStyle="#2c2f36";g.fillRect(0,196,256,60);g.fillStyle="#3d414b";for(let x=8;x<256;x+=32)g.fillRect(x,196,6,60);
