@@ -492,7 +492,7 @@ const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.g
 $("bkSave").addEventListener("click",async()=>{saveSet();saveNow();const data=JSON.stringify({v:1,set:store.get("pirasa-set",{}),now:store.get("pirasa-now",null),tab:store.get("pirasa-tab","durum")});
  let ok=[];try{await navigator.clipboard.writeText(data);ok.push("kod panoya kopyalandı")}catch(e){}
  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=`pirasa-yedek-${stamp()}.json`;document.body.appendChild(a);a.click();a.remove();ok.push("dosya indirildi")}catch(e){}
- if(!ok.length){$("bkBox").hidden=false;$("bkText").value=data;bkMsg("Aşağıdaki kodu kopyalayıp bir yere sakla.")}else bkMsg("Yedek: "+ok.join(", ")+".")});
+ $("bkBox").hidden=false;$("bkText").value=data;bkMsg((ok.length?"Yedek: "+ok.join(", ")+" (tarayıcı izin verdiyse). ":"")+"Kod yukarıdaki kutuda da duruyor; kopyalayıp bir yere sakla.")});
 $("bkOpen").addEventListener("click",()=>{$("bkBox").hidden=!$("bkBox").hidden});
 $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];if(f)$("bkText").value=await f.text()});
 $("bkLoad").addEventListener("click",()=>{try{const d=JSON.parse($("bkText").value);if(!d||!d.set)throw 0;store.set("pirasa-set",d.set);if(d.now)store.set("pirasa-now",d.now);if(d.tab)store.set("pirasa-tab",d.tab);bkMsg("Yüklendi, sayfa yenileniyor…");setTimeout(()=>location.reload(),400)}catch(err){bkMsg("Bu kod geçerli bir yedek değil.")}});
