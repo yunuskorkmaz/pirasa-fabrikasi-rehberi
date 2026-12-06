@@ -185,7 +185,9 @@ h2{font-size:26px}
 <h3>Oyundaki durumun</h3>
 <div class="scroll"><table id="nowSt"></table></div>
 <div class="scroll" style="margin-top:14px"><table id="nowBox"></table></div>
-<div class="field" style="margin-top:12px"><label for="nowLeek">Çiftliklerden pırasa/sn (bilmiyorsan 0)</label><input id="nowLeek" type="number" min="0" step="any" value="0"></div>
+<div class="scroll" style="margin-top:14px"><table id="nowFarm"></table></div>
+<p class="hint" id="farmSum"></p>
+<input id="nowLeek" type="hidden" value="0">
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="fillRec" class="ghost">Hedefe göre doldur</button><button type="button" id="fillZero" class="ghost">Sıfırla</button></div>
 <p class="hint">Adet 0 = istasyon yok. Seviye istasyonun üstündeki "Lvl", kutu seviyesi "Kutuları Yükselt" ekranında.</p>
 </form>
@@ -198,7 +200,7 @@ h2{font-size:26px}
 <div class="line" id="stLine"></div>
 <p class="hint" style="margin:8px 0 16px">Sarı çubuklar: giriş (üst) ve çıkış (alt) kolunun doluluğu. Kırmızı = o ürünün kutusunu büyüt.</p>
 <div class="cols">
-<div class="card"><h3>Kutu seviyeleri</h3><p class="hint">Kutu boyutu = 2<sup>seviye</sup>, her ürün için ayrı.</p><div class="scroll"><table id="boxT"></table></div></div>
+<div class="card"><h3>Kutu seviyeleri</h3><p class="hint">Kutu boyutu her zaman tam sayıdır: 2<sup>seviye</sup> (her yükseltme ×2). Sayılar oyundaki gibi kısaltılır: 8.8T = 8,8 trilyon, 1.3K = 1300. "Kutu/sn" ise banttan saniyede geçen kutu sayısıdır, kesirli olabilir.</p><div class="scroll"><table id="boxT"></table></div></div>
 <div class="card"><h3>Çiftlik</h3><div id="farmBox"></div></div>
 </div>
 </section>
@@ -346,7 +348,15 @@ function stUpCost(L){let c=125;for(let i=0;i<L;i++)c*=Fi(i);return beaut(c)}
 function leekBoxCost(k){if(k<=0)return 100;let c=250;for(let i=0;i<k;i++)c*=Fi(i);return beaut(c)}
 function boxCost(p,k){return p==="Leek"?leekBoxCost(k):beaut(leekBoxCost(Math.floor(Math.log2(raw[p])+k))*BOXDIF[p])}
 function speedCost(l){let c=1000;for(let i=0;i<l;i++)c*=i<=5?8:i<=7?6.5:i<21?5:5.125;return c}
-function analyze(s){const fm=facMult(s.pfab),pg=1+.05*s.pgrab;
+function farmSupply(fl,pleek){let t=0;for(let i=0;i<8;i++){const L=fl&&fl[i]||0;if(L>0)t+=farmOut(i,L)}return t*(1+.05*(pleek||0))}
+function farmBest(fl){let best=null;const owned=[];for(let i=0;i<8;i++)owned.push(fl[i]||0);
+ for(let i=0;i<8;i++){const L=owned[i];if(L>0){const c=farmCost(i,L),g=farmOut(i,L+1)-farmOut(i,L);if(!best||g/c>best.r)best={i,L,c,g,r:g/c}}
+  else{if(i>0&&!owned[i-1])break;const c=farmCost(i,0),g=farmOut(i,1);if(!best||g/c>best.r)best={i,L:0,c,g,r:g/c};break}}
+ return best}
+function farmMulti(need,pleek){const fl=[0,0,0,0,0,0,0,0];let cost=0,guard=0;const target=need/(1+.05*(pleek||0));
+ while(farmSupply(fl,0)<target&&guard++<20000){const b=farmBest(fl);if(!b)break;fl[b.i]=b.L+1;cost+=b.c}
+ return {fl,cost,supply:farmSupply(fl,pleek)}}
+function analyze(s){if(s.farm&&s.farm.some(x=>x>0))s={...s,leek:farmSupply(s.farm,s.pleek)};const fm=facMult(s.pfab),pg=1+.05*s.pgrab;
  const inCap=(1+.075*Math.min(39,s.grab))*pg/.8,outCap=pg/.8;
  const beltCap=(200+15*Math.min(39,s.belt))*(1+.025*s.pbelt)/84;
  const u=demand(s.t,1,s.credit);const ch=R.map(r=>r[0]).filter(n=>u.runs[n]>0);
@@ -369,6 +379,8 @@ function nextSteps(s0,target,max){const s=JSON.parse(JSON.stringify(s0));const o
   else if(b.kind==="belt"){const p=P.reduce((x,y)=>a.f[x]/2**(s.box[x]||0)>=a.f[y]/2**(s.box[y]||0)?x:y),k=s.box[p]||0,cb=boxCost(p,k);
    if(s.belt<39&&speedCost(s.belt)<cb){const l=s.belt;step={txt:`Bant Hızı +5%: seviye ${l} → ${l+1}`,cost:speedCost(l),f:()=>{s.belt=l+1}}}
    else step={txt:`${TR[p]} kutusu: seviye ${k} → ${k+1} (bant dolu)`,cost:cb,f:()=>{s.box[p]=k+1}}}
+  else if(s.farm&&s.farm.some(x=>x>0)){const fb=farmBest(s.farm);if(!fb){out.push({txt:"Bütün çiftlikler açık; yükseltmeye devam et",cost:NaN,rate:a.rate});break}
+   step={txt:fb.L===0?`Çiftlik ${fb.i+1}'i aç`:`Çiftlik ${fb.i+1}: Lvl ${fb.L} → ${fb.L+1}`,cost:fb.c,f:()=>{s.farm[fb.i]=fb.L+1}}}
   else{out.push({txt:"Çiftlikleri yükselt ya da yeni çiftlik aç (pırasa yetmiyor)",cost:NaN,rate:a.rate});break}
   step.f();total+=step.cost;out.push({txt:step.txt,cost:step.cost,total,rate:analyze(s).rate})}
  return out}
@@ -376,8 +388,9 @@ function nextSteps(s0,target,max){const s=JSON.parse(JSON.stringify(s0));const o
 <script>
 {
 const $=id=>document.getElementById(id);
-const nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2});
-const fmt=x=>{if(!isFinite(x))return "∞";const a=Math.abs(x);if(a===0)return "0";if(a<.01)return x.toExponential(1).replace(".",",");if(a<1e6)return nf.format(a>=100?Math.round(x):x);const u=[[1e33,"Dc"],[1e30,"No"],[1e27,"Oc"],[1e24,"Sp"],[1e21,"Sx"],[1e18,"Qi"],[1e15,"Qa"],[1e12,"T"],[1e9,"B"],[1e6,"M"]];for(const [v,s]of u)if(a>=v)return nf.format(Math.round(x/v*100)/100)+" "+s;return x.toExponential(2)};
+const nf=new Intl.NumberFormat("en-US",{maximumFractionDigits:2,useGrouping:false});
+const SUF=[[1e33,"Dc"],[1e30,"No"],[1e27,"Oc"],[1e24,"Sp"],[1e21,"Sx"],[1e18,"Qi"],[1e15,"Qa"],[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e3,"K"]];
+const fmt=x=>{if(!isFinite(x))return "∞";const a=Math.abs(x);if(a===0)return "0";if(a<.01)return x.toExponential(1);if(a<1e3)return nf.format(a>=100?Math.round(x):x);for(const [v,s]of SUF)if(a>=v){const y=x/v;return (y>=100?Math.round(y):nf.format(Math.round(y*10)/10))+s}return x.toExponential(2)};
 const r2=x=>nf.format(Math.round(x*100)/100);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const opts=P.slice(1).map(p=>`<option value="${p}">${TR[p]}</option>`).join("");
@@ -394,9 +407,9 @@ function drawLine(){const o=cfg();$("tvalL").textContent=o.mode==="lvl"?"Seviye"
  const r=line(o),sl=num("slots"),over=r.total>sl;
  $("lineFigs").innerHTML=fig(fmt(r.rate)+"/sn",TR[o.t])+fig(`${r.total} / ${sl}`,over?`${r.total-sl} yer eksik`:"istasyon yeri",over)+fig(fmt(r.leekNeed)+"/sn","çiftlikten pırasa")+fig(`${r2(r.beltLoad)} / ${r2(r.beltCap*.8)}`,"bant kutu/sn",r.beltLoad>r.beltCap*.8);
  $("stLine").innerHTML=r.st.map((s,i)=>`<div class="st${s.n===o.t?" final":""}"><div class="n">Sıra ${i+1}</div><div class="nm">${TR[s.n]}</div><div class="lv">${s.c>1?s.c+" × ":""}Lvl ${s.L}</div><div class="io"><span>Gir ${r2(s.inL)}</span><span>kutu/sn</span></div><div class="meter"><i class="${s.inU>.8?"hot":""}" style="width:${Math.min(100,s.inU*100)}%"></i></div><div class="io"><span>Çık ${r2(s.outL)}</span><span>${fmt(s.runs)}/sn</span></div><div class="meter"><i class="${s.outU>.8?"hot":""}" style="width:${Math.min(100,s.outU*100)}%"></i></div></div>`).join("");
- $("boxT").innerHTML='<tr><th>Ürün</th><th class="r">Seviye</th><th class="r">Boyut</th><th class="r">Kutu/sn</th></tr>'+r.used.map(p=>`<tr><td>${TR[p]}</td><td class="r">${r.k[p]}</td><td class="r">${fmt(2**r.k[p])}</td><td class="r">${r2(r.fl[p])}</td></tr>`).join("");
- const fp=farmPlan(r.leekNeed).filter(f=>f.L<=60);const best=fp.reduce((a,b)=>!a||b.cost<a.cost?b:a,null);
- $("farmBox").innerHTML=`<p>Gereken: <b>${fmt(r.leekNeed)} pırasa/sn</b></p><div class="scroll"><table><tr><th>Çiftlik</th><th class="r">Tek başına yeten Lvl</th><th class="r">Bedel</th></tr>${fp.slice(0,5).map(f=>`<tr${best&&f.i===best.i?' style="font-weight:800"':""}><td>Çiftlik ${f.i+1}</td><td class="r">${f.L}</td><td class="r">≈ ${fmt(f.cost)}</td></tr>`).join("")}</table></div><p class="hint">Kalın satır en ucuzu. Çıktı = taban × (q<sup>Lvl</sup> − 1)/(q − 1).</p>`;}
+ $("boxT").innerHTML='<tr><th>Ürün</th><th class="r">Seviye</th><th class="r">Boyut</th><th class="r">Kutu/sn</th></tr>'+r.used.map(p=>`<tr><td>${TR[p]}</td><td class="r">${r.k[p]}</td><td class="r">${fmt(2**r.k[p])} <span class="hint">(2<sup>${r.k[p]}</sup>)</span></td><td class="r">${r2(r.fl[p])}</td></tr>`).join("");
+ const fm2=farmMulti(r.leekNeed*(1+.05*o.pleek),o.pleek),pl=1+.05*o.pleek;
+ $("farmBox").innerHTML=`<p>Gereken: <b>${fmt(r.leekNeed*pl)} pırasa/sn</b>. En ucuz dağılım (oyunun kendi alma mantığıyla: her adımda bedeline göre en çok pırasa veren):</p><div class="scroll"><table><tr><th>Çiftlik</th><th class="r">Lvl</th><th class="r">Pırasa/sn</th></tr>${fm2.fl.map((L,i)=>L?`<tr><td>Çiftlik ${i+1}</td><td class="r">${L}</td><td class="r">${fmt(farmOut(i,L)*pl)}</td></tr>`:"").join("")}<tr><td><b>Toplam</b></td><td></td><td class="r"><b>${fmt(fm2.supply)}</b></td></tr></table></div><p class="hint">Çiftlikler sırayla açılır: Çiftlik 1 ilk satın aldığın otomatik çiftlik. Toplam bedel ≈ ${fmt(fm2.cost)}. Son çiftlik genelde üretimin neredeyse tamamını verir; eskileri yükseltmek ucuz kalmaz.</p>`;}
 
 let NOW=store.get("pirasa-now",null),nowKey="";
 function recFill(){const o={...cfg(),mode:"rate",val:Math.max(.01,$("mode").value==="rate"?num("tval"):1)};const r=line(o);NOW.cnt={};NOW.lvl={};NOW.box={};for(const s of r.st){NOW.cnt[s.n]=s.c;NOW.lvl[s.n]=s.L}for(const p of r.used)NOW.box[p]=r.k[p]}
@@ -404,8 +417,12 @@ if(!NOW||!NOW.cnt){NOW={cnt:{},lvl:{},box:{}};recFill();for(const n in NOW.lvl)N
 const saveNow=()=>store.set("pirasa-now",NOW);
 function nowTables(force){const t=$("tgt").value;if(t===nowKey&&!force)return;nowKey=t;const ch=chain(t);const used=["Leek",...new Set(ch.flatMap(n=>[...Object.keys(RI[n][1]),...Object.keys(RI[n][2])]).filter(p=>p!=="Leek"))];
  $("nowSt").innerHTML='<tr><th>İstasyon</th><th class="r">Adet</th><th class="r">Lvl</th></tr>'+ch.map(n=>`<tr><td>${TR[n]}</td><td class="r"><input aria-label="${TR[n]} adet" data-k="cnt" data-n="${n}" type="number" min="0" max="40" value="${NOW.cnt[n]??0}"></td><td class="r"><input aria-label="${TR[n]} seviye" data-k="lvl" data-n="${n}" type="number" min="1" value="${NOW.lvl[n]??1}"></td></tr>`).join("");
- $("nowBox").innerHTML='<tr><th>Kutu</th><th class="r">Seviye</th></tr>'+used.map(p=>`<tr><td>${TR[p]}</td><td class="r"><input aria-label="${TR[p]} kutu seviyesi" data-k="box" data-n="${p}" type="number" min="0" value="${NOW.box[p]??0}"></td></tr>`).join("");}
-function drawNow(){nowTables();const o=cfg();const s={...o,cnt:NOW.cnt,lvl:NOW.lvl,box:NOW.box,leek:num("nowLeek")};
+ $("nowBox").innerHTML='<tr><th>Kutu</th><th class="r">Seviye</th></tr>'+used.map(p=>`<tr><td>${TR[p]}</td><td class="r"><input aria-label="${TR[p]} kutu seviyesi" data-k="box" data-n="${p}" type="number" min="0" value="${NOW.box[p]??0}"></td></tr>`).join("");
+ if(!NOW.farm)NOW.farm=[0,0,0,0,0,0,0,0];
+ $("nowFarm").innerHTML='<tr><th>Çiftlik</th><th class="r">Lvl (0 = yok)</th></tr>'+NOW.farm.map((L,i)=>`<tr><td>Çiftlik ${i+1}</td><td class="r"><input aria-label="Çiftlik ${i+1} seviye" data-k="farm" data-n="${i}" type="number" min="0" value="${L}"></td></tr>`).join("");}
+function drawNow(){nowTables();const o=cfg();const s={...o,cnt:NOW.cnt,lvl:NOW.lvl,box:NOW.box,farm:NOW.farm.slice(),leek:0};
+ const sup=farmSupply(NOW.farm,o.pleek),u=demand(o.t,1,o.credit).need.Leek;
+ $("farmSum").textContent=NOW.farm.some(x=>x>0)?`Çiftliklerin ≈ ${fmt(sup)} pırasa/sn veriyor; bu en fazla ${fmt(sup/u)} ${TR[o.t]}/sn'ye yeter.`:"Çiftlik seviyelerini girersen pırasa yetiyor mu diye de bakar. Hepsi 0 ise çiftlik sınırsız sayılır.";
  const a=analyze(s),b=a.b,target=o.mode==="rate"?o.val:0,used=a.ch.reduce((x,n)=>x+(NOW.cnt[n]||0),0),sl=num("slots");
  $("nowFigs").innerHTML=fig(fmt(a.rate)+"/sn","şu an "+TR[o.t])+fig(target?fmt(target)+"/sn":"—","hedef")+fig(target?Math.min(999,Math.round(a.rate/target*100))+"%":"—","hedefin ne kadarı")+fig(`${used} / ${sl}`,"istasyon yeri",used>sl);
  const why={missing:`<b>${TR[b.n||o.t]}</b> istasyonu yok, hat son ürüne ulaşmıyor.`,prod:`Seni yavaşlatan: <b>${TR[b.n]}</b> istasyonunun seviyesi.`,in:`Seni yavaşlatan: <b>${TR[b.n]}</b> giriş kolu. Girdi kutuları küçük.`,out:`Seni yavaşlatan: <b>${TR[b.n]}</b> çıkış kolu. Ürün kutusu küçük.`,belt:"Seni yavaşlatan: bant. Üzerinde çok kutu var.",leek:"Seni yavaşlatan: çiftlikler. Pırasa yetmiyor."}[b.kind];
@@ -438,8 +455,8 @@ const drawAll=()=>{sumSet();drawLine();drawNow();drawCoins();drawPres()};
 $("setForm").addEventListener("input",()=>{saveSet();sumSet();drawLine();drawNow()});
 $("mode").addEventListener("change",()=>{$("tval").value=$("mode").value==="lvl"?50:20;saveSet();drawLine();drawNow()});
 $("nowForm").addEventListener("input",e=>{const el=e.target;if(el.dataset.k){NOW[el.dataset.k][el.dataset.n]=parseFloat(el.value)||0;saveNow()}else saveSet();drawNow()});
-$("fillRec").addEventListener("click",()=>{recFill();saveNow();nowTables(true);drawNow()});
-$("fillZero").addEventListener("click",()=>{NOW={cnt:{},lvl:{},box:{}};saveNow();nowTables(true);drawNow()});
+$("fillRec").addEventListener("click",()=>{recFill();const o=cfg(),r=line({...o,mode:"rate",val:Math.max(.01,o.mode==="rate"?o.val:1)});NOW.farm=farmMulti(r.leekNeed*(1+.05*o.pleek),o.pleek).fl;saveNow();nowTables(true);drawNow()});
+$("fillZero").addEventListener("click",()=>{NOW={cnt:{},lvl:{},box:{},farm:[0,0,0,0,0,0,0,0]};saveNow();nowTables(true);drawNow()});
 $("coinForm").addEventListener("input",()=>{saveSet();drawCoins()});
 $("presForm").addEventListener("input",()=>{saveSet();drawPres()});
 for(const f of document.querySelectorAll("form"))f.addEventListener("submit",e=>e.preventDefault());
