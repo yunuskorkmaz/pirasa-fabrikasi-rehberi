@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pırasa Fabrikası Rehberi</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE friendly game companion app: calm surfaces, chunky game headings, exact numbers
+   IDEA the game's own control panel: charcoal belt bar on top, white panels, orange action buttons, leek-green results
+   PICTURE the live station line on a belt (Hat planı) and the ordered to-do receipt (Sıradaki adımlar)
+   COLOUR warm paper ground, charcoal bar, leek green for results, orange for actions, red only for problems
+   TYPE Lilita One headings + Nunito text
+   LAYOUT top bar with tabs; settings column left + content right on wide screens; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#14130f);--card:light-dark(#ffffff,#1f1d18);--card2:light-dark(#faf6ee,#262319);--ink:light-dark(#1c1a15,#f2ecdf);--soft:light-dark(#6f6655,#b3a991);--line:light-dark(#e4dac6,#363125);--bar:light-dark(#2c2f36,#0b0c0e);--bar2:light-dark(#393d46,#191b1f);--leek:light-dark(#2f8a1c,#7fd65a);--leekbg:light-dark(#e7f4dc,#1b2a14);--org:light-dark(#e98a10,#f6a944);--orgbg:light-dark(#fdebd2,#33240f);--bad:light-dark(#c4361d,#ff7b5e);--badbg:light-dark(#fbe3dc,#3a1a13)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px)}
+h3{font-size:19px;margin-bottom:8px}
+p{margin:.35em 0;max-width:70ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bar);color:#f2ecdf;background-image:repeating-linear-gradient(90deg,transparent 0 44px,rgba(255,255,255,.045) 44px 48px);app-region:drag}
+.barin{max-width:1280px;margin:0 auto;padding:10px max(3vw,16px) 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Lilita One",sans-serif;font-size:24px;padding-left:var(--tl,0px)}
+.brand svg{width:34px;height:34px;flex:none}
+.brand span{color:#8fdc5e}
+#inst{margin-left:auto;app-region:no-drag}
+.tabs{flex-basis:100%;display:flex;gap:4px;overflow-x:auto;app-region:no-drag;scrollbar-width:none}
+.tabs a{flex:none;color:#cfc6b0;text-decoration:none;font-weight:800;padding:10px 14px;border-radius:12px 12px 0 0;white-space:nowrap}
+.tabs a:hover{color:#fff}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs a:focus-visible{outline:3px solid var(--org)}
+main{max-width:1280px;margin:0 auto;padding:22px max(3vw,16px) 40px}
+.layout{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start}
+body.full .layout{grid-template-columns:minmax(0,1fr)}
+body.full #side{display:none}
+#side{position:sticky;top:110px;max-height:calc(100vh - 124px);overflow:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 0 var(--line)}
+.card+.card{margin-top:16px}
+.side h3{display:flex;justify-content:space-between;align-items:center}
+.grp{font-size:13px;font-weight:800;color:var(--soft);margin:14px 0 6px}
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field label{font-weight:700;font-size:14px}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input,select{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);min-height:42px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--org);outline-offset:1px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;margin-top:6px}
+.chk input{width:20px;min-height:20px;margin-top:2px;flex:none}
+button{font:inherit;font-weight:800;background:var(--org);color:#2a1600;border:0;border-radius:12px;padding:9px 16px;min-height:42px;box-shadow:0 3px 0 color-mix(in srgb,var(--org) 55%,#000);cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--org) 55%,#000)}
+button.ghost{background:var(--card2);color:var(--ink);box-shadow:0 2px 0 var(--line);border:1.5px solid var(--line)}
+.hint{font-size:13px;color:var(--soft)}
+.view{display:none}
+.view.on{display:block}
+.head{margin-bottom:16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-bottom:16px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fig b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:clamp(22px,2.4vw,28px);color:var(--leek);white-space:nowrap;line-height:1.1}
+.fig span{font-size:13px;color:var(--soft)}
+.fig.warn b{color:var(--bad)}
+.alert{border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600;background:var(--orgbg);border:1px solid color-mix(in srgb,var(--org) 40%,transparent)}
+.alert.ok{background:var(--leekbg);border-color:color-mix(in srgb,var(--leek) 40%,transparent)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--soft);font-weight:800}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td input{width:5.5em;min-height:38px;padding:6px 8px;text-align:right}
+.todo{list-style:none;margin:0;padding:0;counter-reset:t}
+.todo li{counter-increment:t;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.todo li::before{content:counter(t);width:28px;height:28px;border-radius:50%;background:var(--leek);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.todo li.tot::before{content:"Σ";background:var(--soft)}
+.todo li:first-child::before{background:var(--org);color:#2a1600}
+.todo .c{font-weight:800;white-space:nowrap;text-align:right}
+.todo small{display:block;color:var(--soft);font-size:13px}
+.line{background:var(--bar);border-radius:16px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;background-image:repeating-linear-gradient(90deg,var(--bar) 0 22px,var(--bar2) 22px 26px)}
+.st{background:linear-gradient(#8e99a7,#67717d);border-radius:12px;padding:10px;color:#fff;border:2px solid #4a525c;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #22252b}
+.st.final{background:linear-gradient(#78c94f,#3d9524);border-color:#2c6c19}
+.st .n{font-size:12px;opacity:.85}
+.st .nm{font-weight:800;font-size:15px;line-height:1.2;min-height:2.4em}
+.st .lv{display:inline-block;background:#1c1f25;color:#ffd27a;font-family:"Lilita One",sans-serif;font-size:21px;padding:2px 10px;border-radius:8px;margin:4px 0}
+.st .io{font-size:12px;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+.meter{height:6px;background:rgba(0,0,0,.35);border-radius:4px;overflow:hidden;margin:3px 0 4px}
+.meter i{display:block;height:100%;background:#ffd27a}
+.meter i.hot{background:#ff7b5e}
+.receipt{list-style:none;margin:0;padding:0}
+.receipt li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.receipt li:last-child{border:0}
+.receipt .c{white-space:nowrap;font-weight:800}
+.verdict{font-family:"Lilita One",sans-serif;font-size:34px;padding:14px 18px;border-radius:14px;background:var(--leekbg);color:var(--leek);margin-top:6px}
+.verdict.go{background:var(--orgbg);color:var(--org)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 56px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:11px;width:30px;height:30px;border-radius:50%;background:var(--leek);color:#fff;font-weight:800;display:grid;place-items:center}
+.note{border-left:5px solid var(--org);background:var(--card);padding:10px 14px;border-radius:0 12px 12px 0;margin-top:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:12px}
+summary{font-weight:800;cursor:pointer}
+details ul{padding-left:20px}
+details li{margin:4px 0}
+.tabs i{font-style:normal;display:none}
+#setTog{display:none}
+@media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}#side{position:static;max-height:none}#side .card{padding:12px}
+#setTog{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+#setTog>span:first-child{flex:none}
+#setTog>span:first-child::after{content:" ▾"}
+#setForm.open #setTog>span:first-child::after{content:" ▴"}
+#setSum{font-weight:600;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#setForm:not(.open)>*:not(#setTog){display:none}
+#setForm.open #setTog{margin-bottom:10px}
+#setForm h3{display:none}}
+@media(max-width:600px){
+.bar{position:relative}
+.barin{padding-bottom:10px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bar);gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(0,0,0,.25)}
+.tabs a{flex:1 1 0;text-align:center;padding:10px 2px;border-radius:10px;font-size:13px}
+.tabs b{display:none}
+.tabs i{display:block}
+main{padding-bottom:90px;padding-top:14px}
+.figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fig{padding:10px 12px}
+.fig b{font-size:21px}
+h2{font-size:26px}
+.card{padding:14px}
+#inst{flex-basis:100%;margin-left:0}
+#side{position:static}
+.brand{font-size:20px}table{font-size:14px}.line{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.st .lv{font-size:18px}.todo li{grid-template-columns:28px minmax(0,1fr)}.todo .c{grid-column:2;text-align:left}}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .35s}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="barin">
+<div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3d9524"/><path d="M28 58c0-14 1-26 4-34 3 8 4 20 4 34z" fill="#f4f7e8"/><path d="M32 26C24 18 18 10 16 4c8 3 14 10 16 18zM32 26c8-8 14-16 16-22-8 3-14 10-16 18z" fill="#bfe8a0"/><path d="M32 30c-3-10-3-19 0-26 3 7 3 16 0 26z" fill="#e3f5cf"/></svg>Pırasa Fabrikası <span>Rehberi</span></div>
+<button id="inst" hidden></button>
+<nav class="tabs" aria-label="Bölümler">
+<a href="#durum"><b>Sıradaki adımlar</b><i>Adımlar</i></a><a href="#hat"><b>Hat planı</b><i>Hat</i></a><a href="#harcama"><b>Prestij harcaması</b><i>Harcama</i></a><a href="#zaman"><b>Prestij zamanı</b><i>Zaman</i></a><a href="#rehber"><b>Rehber</b><i>Rehber</i></a>
+</nav>
+</div></header>
+
+<main><div class="layout">
+<aside id="side"><form class="card side" id="setForm">
+<button type="button" id="setTog" class="ghost" aria-expanded="false"><span>Ayarların</span><span id="setSum"></span></button>
+<h3>Ayarların</h3>
+<p class="hint">Oyundaki şu anki değerlerin. Her değişiklik anında hesaplanır.</p>
+<div class="grp">Hedef</div>
+<div class="field"><label for="tgt">Son ürün</label><select id="tgt"></select></div>
+<div class="r2">
+<div class="field"><label for="mode">Neye göre</label><select id="mode"><option value="rate">Adet/sn</option><option value="lvl">Seviye</option></select></div>
+<div class="field"><label for="tval" id="tvalL">Adet/sn</label><input id="tval" type="number" step="any" min="0" value="20"></div>
+</div>
+<div class="r2">
+<div class="field"><label for="fcnt">Son ürün istasyonu</label><input id="fcnt" type="number" min="1" max="40" value="1"></div>
+<div class="field"><label for="slots">Açık yer</label><input id="slots" type="number" min="8" max="40" step="2" value="18"></div>
+</div>
+<div class="grp">Hız yükseltmeleri (oyun içi)</div>
+<div class="r2">
+<div class="field"><label for="grab">Alma +10%</label><input id="grab" type="number" min="0" max="39" value="39"></div>
+<div class="field"><label for="belt">Bant Hızı +5%</label><input id="belt" type="number" min="0" max="39" value="39"></div>
+</div>
+<div class="grp">Prestij yükseltmeleri</div>
+<div class="r2">
+<div class="field"><label for="pfab">Fabrika Üretimi</label><input id="pfab" type="number" min="0" value="0"></div>
+<div class="field"><label for="pleek">Pırasa Üretimi</label><input id="pleek" type="number" min="0" value="0"></div>
+</div>
+<div class="r2">
+<div class="field"><label for="pgrab">Alma Hızı</label><input id="pgrab" type="number" min="0" max="30" value="0"></div>
+<div class="field"><label for="pbelt">Bant Hızı</label><input id="pbelt" type="number" min="0" max="30" value="0"></div>
+</div>
+<label class="chk"><input type="checkbox" id="credit"> Yan ürünleri geri kullan (vinç ya da doğru sıra gerekir)</label>
+</form></aside>
+
+<div id="content">
+<section class="view" id="v-durum">
+<div class="head"><h2>Sıradaki adımlar</h2><p>Oyundaki istasyon ve kutu seviyelerini gir; sana şu anki üretimini, seni neyin yavaşlattığını ve yapman gerekenleri sırayla söyler.</p></div>
+<div class="figs" id="nowFigs"></div>
+<div class="alert" id="nowWhy"></div>
+<div class="cols">
+<div class="card"><h3>Yapılacaklar</h3><ol class="todo" id="nowSteps"></ol><p class="hint" style="margin-top:8px">Turuncu: ilk yapacağın. Bedeller formülle hesaplanır (≈).</p></div>
+<form class="card" id="nowForm">
+<h3>Oyundaki durumun</h3>
+<div class="scroll"><table id="nowSt"></table></div>
+<div class="scroll" style="margin-top:14px"><table id="nowBox"></table></div>
+<div class="field" style="margin-top:12px"><label for="nowLeek">Çiftliklerden pırasa/sn (bilmiyorsan 0)</label><input id="nowLeek" type="number" min="0" step="any" value="0"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="fillRec" class="ghost">Hedefe göre doldur</button><button type="button" id="fillZero" class="ghost">Sıfırla</button></div>
+<p class="hint">Adet 0 = istasyon yok. Seviye istasyonun üstündeki "Lvl", kutu seviyesi "Kutuları Yükselt" ekranında.</p>
+</form>
+</div>
+</section>
+
+<section class="view" id="v-hat">
+<div class="head"><h2>Hat planı</h2><p>Hedefe ulaşmak için her istasyonun olması gereken seviye, kol doluluğu ve kutu seviyeleri.</p></div>
+<div class="figs" id="lineFigs"></div>
+<div class="line" id="stLine"></div>
+<p class="hint" style="margin:8px 0 16px">Sarı çubuklar: giriş (üst) ve çıkış (alt) kolunun doluluğu. Kırmızı = o ürünün kutusunu büyüt.</p>
+<div class="cols">
+<div class="card"><h3>Kutu seviyeleri</h3><p class="hint">Kutu boyutu = 2<sup>seviye</sup>, her ürün için ayrı.</p><div class="scroll"><table id="boxT"></table></div></div>
+<div class="card"><h3>Çiftlik</h3><div id="farmBox"></div></div>
+</div>
+</section>
+
+<section class="view" id="v-harcama">
+<div class="head"><h2>Prestij harcaması</h2><p>Koda göre prestijde tüm prestij yükseltmeleri (Maks. Fabrika dahil) sıfırlanır ve kazandığın bütün pırasaparaları geri gelir. Her turun başında bütçenin tamamını bu sırayla dağıt.</p></div>
+<div class="cols">
+<form class="card" id="coinForm">
+<h3>Bütçe</h3>
+<div class="field"><label for="budget">Toplam pırasaparan</label><input id="budget" type="number" min="0" value="1500"></div>
+<div class="field"><label for="ctgt">Bu turda ulaşacağın son ürün</label><select id="ctgt"></select></div>
+<label class="chk"><input type="checkbox" id="spare"> Bir boş istasyon yeri payı bırak</label>
+<p class="hint" style="margin-top:10px">Ürün yükseltmeleri zincir boyunca çarpılır: Çorba'yı yükseltmek sonraki her ürünün değerini de artırır. Bu yüzden listede hep öndedir.</p>
+</form>
+<div><div class="figs" id="coinFigs"></div><div class="card"><h3>Ne alacaksın</h3><p class="hint">Yukarıdan aşağıya öncelik sırası. Her satırı gösterilen seviyeye kadar al.</p><ol class="receipt" id="buyList"></ol></div></div>
+</div>
+</section>
+
+<section class="view" id="v-zaman">
+<div class="head"><h2>Prestij zamanı</h2><p>Saat başına en çok pırasaparası için: prestij ekranındaki "Yeni kazanılan pırasaparalar" sayısını birkaç dakika arayla iki kez oku.</p></div>
+<div class="cols">
+<form class="card" id="presForm">
+<h3>Karar</h3>
+<div class="r2">
+<div class="field"><label for="ptime">Tur süresi (dk)</label><input id="ptime" type="number" min="1" value="60"></div>
+<div class="field"><label for="pgap">Okumalar arası (dk)</label><input id="pgap" type="number" min="1" value="5"></div>
+</div>
+<div class="r2">
+<div class="field"><label for="pold">Önceki okuma</label><input id="pold" type="number" min="0" value="840"></div>
+<div class="field"><label for="pnow">Şimdiki okuma</label><input id="pnow" type="number" min="0" value="900"></div>
+</div>
+<p class="hint">Örnek değerler; kendi okumalarını yaz.</p>
+<div class="verdict" id="verdict"></div>
+<p class="hint" id="vwhy"></p>
+</form>
+<div class="card"><h3>Gelir → pırasaparası</h3><p class="hint">x = log₂(gelir ÷ 5 milyon), pırasaparası = x·(0,05x + 40) + 40. Gelirin her iki katı ≈ +40.</p><div class="scroll"><table id="coinT"></table></div></div>
+</div>
+</section>
+
+<section class="view" id="v-rehber">
+<div class="head"><h2>Rehber</h2><p>Bir turun genel akışı, ürün sırası ve oyunun kodundan çıkan kurallar.</p></div>
+<div class="cols">
+<ol class="steps" id="steps"></ol>
+<div>
+<div class="card"><h3>Ürün sırası</h3><p class="hint">Değer: ürün, içindeki pırasayı tek tek satmaktan kaç kat fazla kazandırır. Fiyat: o sıradaki yeni istasyonun bedeli.</p><div class="scroll"><table id="ladderT"></table></div></div>
+<div class="note"><b>Yerleşim.</b> İstasyonları bant akış yönünde tarif sırasıyla diz; üretici, tüketicisinden önce gelsin. Yan ürün (Altın → Çorba, Ultra → Pırasa, Rafine → Varil) kullanılacaksa tüketen sonra gelsin ya da Vinç geri taşısın. "Giriş / Çıkış Yönünü Değiştir" ile kolları bandın doğru tarafına çevir.</div>
+<details><summary>Formüller</summary><ul>
+<li>İstasyon hızı (tarif/sn) = 2<sup>Lvl−1</sup> ÷ (ham pırasa × zorluk) × (1 + 0,05 × Fabrika Üretimi).</li>
+<li>Giriş kolu: git + dön, her biri 0,4 sn ÷ (1 + 0,075 × Alma) ÷ (1 + 0,05 × prestij Alma). Çıkış kolu sadece prestij Alma'dan etkilenir: prestijsiz 1,25 kutu/sn.</li>
+<li>Bant: (200 + 15 × Bant) × (1 + 0,025 × prestij Bant) px/sn; kutular arası 84 px. Alma ve Bant 39 seviyeden sonra işlemez.</li>
+<li>Yükseltme bedeli seviye başına ≈ ×2,6–3,6; üretim ×2.</li>
+<li>Prestij fiyatları: genel 20 + 4n, ürün yükseltmesi 10 + 2n, Maks. Fabrika 50 + 50n (+2 yer, en fazla 16 seviye). Alma ve Bant prestiji en fazla 30.</li>
+<li>Ürün yükseltmesi değeri × (1 + v·n); v: Çorba 0,2 · Kek 0,3 · Atomik 0,4 · Altın 0,5 · Ultra 0,6 · Frenk Soğanı 0,7 · Rafine 0,8 · Canavar 0,9 · XXL 1,0 · Kuantum 1,25.</li>
+</ul></details>
+<details><summary>Doğrulama ve varsayımlar</summary><ul>
+<li>Oyunda kontrol edilen fiyatlar: 2. istasyon 1.3K, Alma 1K, Bant 1K, Dokun x2 150. Hepsi formülle aynı.</li>
+<li>Pırasa Üretimi, Mutlu Müşteriler, Alma ve Bant prestijinin gelire etkisi tahmini ağırlıkla sıralanır.</li>
+<li>Kollar en fazla %80, bant tek şerit kabul edilir. İstasyon yerlerinin oyundaki konumu çıkarılmadı.</li>
+<li>Pırasa Dünyası verisi; diğer dünyalar başka tarif kullanır.</li>
+</ul></details>
+</div>
+</div>
+</section>
+</div>
+</div></main>
+
+<script id="engine">
+const P=["Leek","Soup","Cake","Atomic","Barrel","Gold","Ultra","Chives","Refined","Monster","XXL","Quantum"];
+const TR={Leek:"Pırasa",Soup:"Pırasa Çorbası",Cake:"Pırasa Keki",Atomic:"Atomik Pırasa",Barrel:"Pırasa Varili",Gold:"Altın Pırasa",Ultra:"Ultra Pırasa",Chives:"Atomik Frenk Soğanı",Refined:"Rafine Ultra Pırasa",Monster:"Canavar Pırasa",XXL:"Canavar Pırasa XXL",Quantum:"Kuantum Pırasa"};
+const R=[
+["Soup",{Leek:10},{Soup:1},1],
+["Cake",{Soup:10},{Cake:1},.5],
+["Atomic",{Cake:10,Soup:25},{Atomic:1},.666666],
+["Barrel",{Leek:1e4},{Barrel:1},3],
+["Gold",{Atomic:10,Cake:50,Barrel:.2},{Gold:1,Soup:500},1.35],
+["Ultra",{Gold:10,Atomic:20,Soup:1000,Barrel:.4},{Ultra:1,Leek:1e5},3],
+["Chives",{Barrel:2,Atomic:20},{Chives:1},12],
+["Refined",{Ultra:5,Chives:20,Leek:1e6},{Refined:1,Barrel:100},5],
+["Monster",{Refined:10,Ultra:50,Gold:500,Leek:1e7},{Monster:1},6.5],
+["XXL",{Monster:50,Refined:1000,Ultra:15000,Atomic:1e6},{XXL:1},12],
+["Quantum",{XXL:75,Monster:1e4,Refined:15e4,Ultra:2e6,Chives:5e6},{Quantum:1},30]];
+const SELL={Leek:1,Soup:40,Cake:800,Atomic:2e4,Barrel:1e4,Gold:5e5,Ultra:5e6,Chives:4e5,Refined:1.5e8,Monster:1e10,XXL:3e12,Quantum:5e15};
+const V={Soup:.2,Cake:.3,Atomic:.4,Gold:.5,Ultra:.6,Chives:.7,Refined:.8,Monster:.9,XXL:1,Quantum:1.25};
+const raw={Leek:1},rawIn={};
+for(const [n,ins,outs]of R){let s=0;for(const p in ins)s+=raw[p]*ins[p];rawIn[n]=s;const o=Object.entries(outs);for(const [p,m]of o.slice(1))s-=raw[p]*m;raw[o[0][0]]=s/o[0][1];}
+const RI=Object.fromEntries(R.map(r=>[r[0],r]));
+function demand(t,rate,credit){const need=Object.fromEntries(P.map(p=>[p,0]));need[t]=rate;const runs={};
+ for(let i=R.length-1;i>=0;i--){const [n,ins,outs]=R[i];const x=Math.max(need[n],0);runs[n]=x;if(!x)continue;for(const p in ins)need[p]+=ins[p]*x;if(credit)for(const [p,m]of Object.entries(outs).slice(1))need[p]-=m*x;}
+ return {runs,need};}
+function chain(t){const {runs}=demand(t,1,false);return R.map(r=>r[0]).filter(n=>runs[n]>0);}
+function facMult(n){return 1+.05*n}
+function rateAt(r,L,fm){return 2**(L-1)/(rawIn[r]*RI[r][3])*fm}
+function lvlFor(r,runs,fm){const pw=runs*rawIn[r]*RI[r][3]/fm;return pw<=1?1:Math.ceil(Math.log2(pw)-1e-9)+1}
+function line(o){const fm=facMult(o.pfab),pg=1+.05*o.pgrab;
+ const tin=.4/(1+.075*Math.min(39,o.grab))/pg,tout=.4/pg,inCap=1/(2*tin),outCap=1/(2*tout);
+ const beltSp=(200+15*Math.min(39,o.belt))*(1+.025*o.pbelt),beltCap=beltSp/84;
+ const fc=Math.max(1,Math.round(o.n||1));
+ const rate=o.mode==="lvl"?fc*rateAt(o.t,Math.max(1,Math.round(o.val)),fm):o.val;
+ const {runs,need}=demand(o.t,rate,o.credit);const ch=R.map(r=>r[0]).filter(n=>runs[n]>0);
+ const st=ch.map(n=>{const c=n===o.t?fc:1,per=runs[n]/c;return {n,c,runs:per,total:runs[n],L:lvlFor(n,per,fm)}});
+ const k=Object.fromEntries(P.map(p=>[p,0]));const lv=(u,c)=>Math.max(0,Math.ceil(Math.log2(Math.max(u/c,1))-1e-9));
+ for(const s of st){const [,ins,outs]=RI[s.n];const ni=Object.keys(ins).length,no=Object.keys(outs).length;
+  for(const p in ins)k[p]=Math.max(k[p],lv(ins[p]*s.runs,.8*inCap/ni));
+  for(const p in outs)k[p]=Math.max(k[p],lv(outs[p]*s.runs,.8*outCap/no));}
+ const flows=()=>{const f=Object.fromEntries(P.map(p=>[p,0]));for(const s of st)for(const [p,m]of Object.entries(RI[s.n][2]))f[p]+=m*s.total;f.Leek+=Math.max(need.Leek,0);const b={};for(const p of P)b[p]=f[p]/2**k[p];return b};
+ let fl=flows(),guard=0;while(Object.values(fl).reduce((a,b)=>a+b,0)>.8*beltCap&&guard++<400){const w=P.reduce((a,b)=>fl[a]>=fl[b]?a:b);k[w]++;fl=flows();}
+ for(const s of st){const [,ins,outs]=RI[s.n];s.inL=0;s.outL=0;for(const p in ins)s.inL+=ins[p]*s.runs/2**k[p];for(const p in outs)s.outL+=outs[p]*s.runs/2**k[p];s.inU=s.inL/inCap;s.outU=s.outL/outCap}
+ const used=new Set(["Leek"]);for(const s of st){for(const p in RI[s.n][1])used.add(p);for(const p in RI[s.n][2])used.add(p)}
+ const leekNeed=Math.max(need.Leek,0)/(1+.05*o.pleek);
+ return {rate,st,fc,total:st.reduce((a,s)=>a+s.c,0),k,fl,used:P.filter(p=>used.has(p)),leekNeed,inCap,outCap,beltCap,beltLoad:Object.values(fl).reduce((a,b)=>a+b,0)};}
+const FQ=[...Array(8)].map((_,k)=>1+.2*(k+1)),FCI=[...Array(8)].map((_,k)=>1.2+.125*k),FLV=[17,17,10,10,10,10,10,10];
+function beaut(x){if(x<=100)return x;const e=Math.floor(Math.log10(x)),p=10**(e-2);return Math.floor(x/p)*p}
+const fbc=[10],fbo=[.2];
+function farmCost(i,L){return beaut(fbc[i]*FQ[i]**L*FCI[i]**L)}
+function farmOut(i,L){return fbo[i]*(FQ[i]**L-1)/(FQ[i]-1)}
+for(let i=1;i<8;i++){fbc.push(3*farmCost(i-1,FLV[i-1]));fbo.push(5*(farmOut(i-1,FLV[i-1]+1)-farmOut(i-1,FLV[i-1])))}
+function farmPlan(need){const res=[];for(let i=0;i<8;i++){let L=1;while(farmOut(i,L)<need&&L<400)L++;let c=0;for(let j=0;j<L;j++)c+=farmCost(i,j);res.push({i,L,cost:c,base:fbc[i]})}return res}
+function mult(t,lv){const M={Leek:1};for(const [n,ins]of R){let a=0,w=0;for(const p in ins){a+=ins[p]*raw[p]*M[p];w+=ins[p]*raw[p]}M[n]=(V[n]?1+V[n]*(lv[n]||0):1)*a/w}return M[t]}
+function coinPlan(budget,t,spare){const ch=chain(t),slots=ch.length+(spare?1:0);const buys=[];let left=budget;
+ const st={fab:0,leek:0,happy:0,grab:0,belt:0,maxf:0};const up={};
+ const needF=Math.max(0,Math.ceil((slots-8)/2));
+ for(let n=0;n<needF&&n<16;n++){const c=50+50*n;if(c>left)break;left-=c;st.maxf++;buys.push(["maxf",c])}
+ const prods=ch.filter(n=>V[n]);
+ for(let g=0;g<2000;g++){const cand=[];const base=Math.log(mult(t,up));
+  for(const p of prods){const n=up[p]||0,c=10+2*n;const u2={...up,[p]:n+1};cand.push(["up:"+p,c,Math.log(mult(t,u2))-base])}
+  const gl=(k,step,w,max)=>{const n=st[k];if(max!=null&&n>=max)return;cand.push([k,20+4*n,w*Math.log((1+step*(n+1))/(1+step*n))])};
+  gl("fab",.05,1);gl("leek",.05,.3);gl("grab",.05,.3,30);gl("belt",.025,.3,30);
+  {const n=st.happy;cand.push(["happy",20+4*n,Math.log((1+.3*(1+.05*(n+1)))/(1+.3*(1+.05*n)))])}
+  const ok=cand.filter(c=>c[1]<=left&&c[2]>0);if(!ok.length)break;ok.sort((a,b)=>b[2]/b[1]-a[2]/a[1]);const [k,c]=ok[0];left-=c;buys.push([k,c]);
+  if(k.startsWith("up:")){const p=k.slice(3);up[p]=(up[p]||0)+1}else st[k]++;}
+ return {buys,left,st,up,slots:8+2*st.maxf,need:slots,M:mult(t,up),fm:facMult(st.fab)};}
+function coins(rev){if(rev<5e6)return 0;const x=Math.log2(rev/5e6);return Math.floor(x*(.05*x+40)+40)}
+const STCOST=n=>n===0?10:n===1?1250:n===2?6250:n===3?31250:1e5*8**(n-4);
+const BOXDIF={Leek:1,Soup:.5,Cake:.75,Atomic:1.1,Gold:1.2,Barrel:.7,Ultra:1.25,Chives:1.05,Refined:1.3,Monster:1.4,XXL:1.5,Quantum:2};
+const FT=(()=>{let owned=[1],d9=farmOut(0,1),d15=farmCost(0,0),prev=d15,d8=d9;const a=[];
+ while(a.length<200){let best=[0,0,0,0];if(owned.length<8){const f=owned.length,c=farmCost(f,0),o=farmOut(f,1);best=[o/c,-1,o,c]}
+  owned.forEach((l,i)=>{const c=farmCost(i,l),o=farmOut(i,l+1)-farmOut(i,l);if(o/c>best[0])best=[o/c,i,o,c]});
+  d8+=best[2];d15+=best[3];if(best[1]===-1)owned.push(1);else owned[best[1]]++;
+  if(d8>=2*d9){a.push((d15-prev)/prev+1);prev=d15;d9*=2}}
+ let L=a.map(Math.log);const n=L.length,S=L.reduce((x,y)=>x+y,0),rf=i=>i<0?-i-1:i>=n?2*n-1-i:i,K=[1,4,6,4,1];
+ for(let p=0;p<5;p++){const nw=L.map((_,i)=>K.reduce((s,k,j)=>s+k*L[j===2?i:rf(i+j-2)],0)/16);const sh=(nw.reduce((x,y)=>x+y,0)-S)/n;L=nw.map(v=>v-sh)}
+ const r=L.map(Math.exp);r[n-1]=r.slice(-10).reduce((x,y)=>x+y,0)/10;return r})();
+const Fi=i=>FT[Math.min(i,FT.length-1)];
+function stUpCost(L){let c=125;for(let i=0;i<L;i++)c*=Fi(i);return beaut(c)}
+function leekBoxCost(k){if(k<=0)return 100;let c=250;for(let i=0;i<k;i++)c*=Fi(i);return beaut(c)}
+function boxCost(p,k){return p==="Leek"?leekBoxCost(k):beaut(leekBoxCost(Math.floor(Math.log2(raw[p])+k))*BOXDIF[p])}
+function speedCost(l){let c=1000;for(let i=0;i<l;i++)c*=i<=5?8:i<=7?6.5:i<21?5:5.125;return c}
+function analyze(s){const fm=facMult(s.pfab),pg=1+.05*s.pgrab;
+ const inCap=(1+.075*Math.min(39,s.grab))*pg/.8,outCap=pg/.8;
+ const beltCap=(200+15*Math.min(39,s.belt))*(1+.025*s.pbelt)/84;
+ const u=demand(s.t,1,s.credit);const ch=R.map(r=>r[0]).filter(n=>u.runs[n]>0);
+ const lim=[];
+ for(const n of ch){const [,ins,outs]=RI[n];const c=s.cnt[n]||0,L=Math.max(1,s.lvl[n]||1);
+  if(!c){lim.push({kind:"missing",n,rate:0});continue}
+  const bi=Object.keys(ins).reduce((a,p)=>a+ins[p]/2**(s.box[p]||0),0),bo=Object.keys(outs).reduce((a,p)=>a+outs[p]/2**(s.box[p]||0),0);
+  const prod=c*rateAt(n,L,fm),ai=c*.8*inCap/bi,ao=c*.8*outCap/bo;const m=Math.min(prod,ai,ao);
+  lim.push({kind:m===prod?"prod":m===ai?"in":"out",n,rate:m/u.runs[n],prod:prod/u.runs[n],ai:ai/u.runs[n],ao:ao/u.runs[n]})}
+ const f=Object.fromEntries(P.map(p=>[p,0]));for(const n of ch)for(const [p,m]of Object.entries(RI[n][2]))f[p]+=m*u.runs[n];f.Leek+=Math.max(u.need.Leek,0);
+ const bpu=P.reduce((a,p)=>a+f[p]/2**(s.box[p]||0),0);lim.push({kind:"belt",rate:.8*beltCap/bpu});
+ if(s.leek>0)lim.push({kind:"leek",rate:s.leek*(1+.05*s.pleek)/Math.max(u.need.Leek,1e-12)});
+ const b=lim.reduce((a,x)=>x.rate<a.rate?x:a);return {rate:b.rate,b,lim,ch,f,u,leekUnit:u.need.Leek}}
+function nextSteps(s0,target,max){const s=JSON.parse(JSON.stringify(s0));const out=[];let total=0;
+ for(let i=0;i<max;i++){const a=analyze(s);if(target&&a.rate>=target)break;const b=a.b;let step;
+  if(b.kind==="missing"){const used=a.ch.reduce((x,n)=>x+(s.cnt[n]||0),0);step={txt:`${TR[b.n]} istasyonunu kur`,cost:STCOST(used),f:()=>{s.cnt[b.n]=1;s.lvl[b.n]=1}}}
+  else if(b.kind==="prod"){const L=s.lvl[b.n]||1,c=s.cnt[b.n];step={txt:`${TR[b.n]}: ${c>1?c+" istasyonu da ":""}Lvl ${L} → ${L+1}`,cost:stUpCost(L)*c,f:()=>{s.lvl[b.n]=L+1}}}
+  else if(b.kind==="in"||b.kind==="out"){const io=RI[b.n][b.kind==="in"?1:2];const p=Object.keys(io).reduce((x,y)=>io[x]/2**(s.box[x]||0)>=io[y]/2**(s.box[y]||0)?x:y);const k=s.box[p]||0;
+   step={txt:`${TR[p]} kutusu: seviye ${k} → ${k+1} (${TR[b.n]} ${b.kind==="in"?"giriş":"çıkış"} kolu dolu)`,cost:boxCost(p,k),f:()=>{s.box[p]=k+1}}}
+  else if(b.kind==="belt"){const p=P.reduce((x,y)=>a.f[x]/2**(s.box[x]||0)>=a.f[y]/2**(s.box[y]||0)?x:y),k=s.box[p]||0,cb=boxCost(p,k);
+   if(s.belt<39&&speedCost(s.belt)<cb){const l=s.belt;step={txt:`Bant Hızı +5%: seviye ${l} → ${l+1}`,cost:speedCost(l),f:()=>{s.belt=l+1}}}
+   else step={txt:`${TR[p]} kutusu: seviye ${k} → ${k+1} (bant dolu)`,cost:cb,f:()=>{s.box[p]=k+1}}}
+  else{out.push({txt:"Çiftlikleri yükselt ya da yeni çiftlik aç (pırasa yetmiyor)",cost:NaN,rate:a.rate});break}
+  step.f();total+=step.cost;out.push({txt:step.txt,cost:step.cost,total,rate:analyze(s).rate})}
+ return out}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2});
+const fmt=x=>{if(!isFinite(x))return "∞";const a=Math.abs(x);if(a===0)return "0";if(a<.01)return x.toExponential(1).replace(".",",");if(a<1e6)return nf.format(a>=100?Math.round(x):x);const u=[[1e33,"Dc"],[1e30,"No"],[1e27,"Oc"],[1e24,"Sp"],[1e21,"Sx"],[1e18,"Qi"],[1e15,"Qa"],[1e12,"T"],[1e9,"B"],[1e6,"M"]];for(const [v,s]of u)if(a>=v)return nf.format(Math.round(x/v*100)/100)+" "+s;return x.toExponential(2)};
+const r2=x=>nf.format(Math.round(x*100)/100);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const opts=P.slice(1).map(p=>`<option value="${p}">${TR[p]}</option>`).join("");
+$("tgt").innerHTML=opts;$("ctgt").innerHTML=opts;$("tgt").value="Quantum";$("ctgt").value="Quantum";
+const SET=["tgt","mode","tval","fcnt","slots","grab","belt","pfab","pleek","pgrab","pbelt","credit","budget","ctgt","spare","ptime","pgap","pold","pnow","nowLeek"];
+const saved=store.get("pirasa-set",{});for(const id of SET)if(id in saved){const el=$(id);if(el.type==="checkbox")el.checked=!!saved[id];else el.value=saved[id]}
+const saveSet=()=>{const o={};for(const id of SET){const el=$(id);o[id]=el.type==="checkbox"?el.checked:el.value}store.set("pirasa-set",o)};
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const cfg=()=>({t:$("tgt").value,mode:$("mode").value,val:num("tval"),n:num("fcnt"),grab:num("grab"),belt:num("belt"),pfab:num("pfab"),pgrab:num("pgrab"),pbelt:num("pbelt"),pleek:num("pleek"),credit:$("credit").checked});
+const fig=(b,s,w)=>`<div class="fig${w?" warn":""}"><b>${b}</b><span>${s}</span></div>`;
+
+function drawLine(){const o=cfg();$("tvalL").textContent=o.mode==="lvl"?"Seviye":"Adet/sn";
+ if(o.val<=0){$("stLine").innerHTML='<p style="color:#fff;margin:0">Hedefe pozitif bir değer gir.</p>';$("lineFigs").innerHTML="";return}
+ const r=line(o),sl=num("slots"),over=r.total>sl;
+ $("lineFigs").innerHTML=fig(fmt(r.rate)+"/sn",TR[o.t])+fig(`${r.total} / ${sl}`,over?`${r.total-sl} yer eksik`:"istasyon yeri",over)+fig(fmt(r.leekNeed)+"/sn","çiftlikten pırasa")+fig(`${r2(r.beltLoad)} / ${r2(r.beltCap*.8)}`,"bant kutu/sn",r.beltLoad>r.beltCap*.8);
+ $("stLine").innerHTML=r.st.map((s,i)=>`<div class="st${s.n===o.t?" final":""}"><div class="n">Sıra ${i+1}</div><div class="nm">${TR[s.n]}</div><div class="lv">${s.c>1?s.c+" × ":""}Lvl ${s.L}</div><div class="io"><span>Gir ${r2(s.inL)}</span><span>kutu/sn</span></div><div class="meter"><i class="${s.inU>.8?"hot":""}" style="width:${Math.min(100,s.inU*100)}%"></i></div><div class="io"><span>Çık ${r2(s.outL)}</span><span>${fmt(s.runs)}/sn</span></div><div class="meter"><i class="${s.outU>.8?"hot":""}" style="width:${Math.min(100,s.outU*100)}%"></i></div></div>`).join("");
+ $("boxT").innerHTML='<tr><th>Ürün</th><th class="r">Seviye</th><th class="r">Boyut</th><th class="r">Kutu/sn</th></tr>'+r.used.map(p=>`<tr><td>${TR[p]}</td><td class="r">${r.k[p]}</td><td class="r">${fmt(2**r.k[p])}</td><td class="r">${r2(r.fl[p])}</td></tr>`).join("");
+ const fp=farmPlan(r.leekNeed).filter(f=>f.L<=60);const best=fp.reduce((a,b)=>!a||b.cost<a.cost?b:a,null);
+ $("farmBox").innerHTML=`<p>Gereken: <b>${fmt(r.leekNeed)} pırasa/sn</b></p><div class="scroll"><table><tr><th>Çiftlik</th><th class="r">Tek başına yeten Lvl</th><th class="r">Bedel</th></tr>${fp.slice(0,5).map(f=>`<tr${best&&f.i===best.i?' style="font-weight:800"':""}><td>Çiftlik ${f.i+1}</td><td class="r">${f.L}</td><td class="r">≈ ${fmt(f.cost)}</td></tr>`).join("")}</table></div><p class="hint">Kalın satır en ucuzu. Çıktı = taban × (q<sup>Lvl</sup> − 1)/(q − 1).</p>`;}
+
+let NOW=store.get("pirasa-now",null),nowKey="";
+function recFill(){const o={...cfg(),mode:"rate",val:Math.max(.01,$("mode").value==="rate"?num("tval"):1)};const r=line(o);NOW.cnt={};NOW.lvl={};NOW.box={};for(const s of r.st){NOW.cnt[s.n]=s.c;NOW.lvl[s.n]=s.L}for(const p of r.used)NOW.box[p]=r.k[p]}
+if(!NOW||!NOW.cnt){NOW={cnt:{},lvl:{},box:{}};recFill();for(const n in NOW.lvl)NOW.lvl[n]=Math.max(1,NOW.lvl[n]-2);for(const p in NOW.box)NOW.box[p]=Math.max(0,NOW.box[p]-1)}
+const saveNow=()=>store.set("pirasa-now",NOW);
+function nowTables(force){const t=$("tgt").value;if(t===nowKey&&!force)return;nowKey=t;const ch=chain(t);const used=["Leek",...new Set(ch.flatMap(n=>[...Object.keys(RI[n][1]),...Object.keys(RI[n][2])]).filter(p=>p!=="Leek"))];
+ $("nowSt").innerHTML='<tr><th>İstasyon</th><th class="r">Adet</th><th class="r">Lvl</th></tr>'+ch.map(n=>`<tr><td>${TR[n]}</td><td class="r"><input aria-label="${TR[n]} adet" data-k="cnt" data-n="${n}" type="number" min="0" max="40" value="${NOW.cnt[n]??0}"></td><td class="r"><input aria-label="${TR[n]} seviye" data-k="lvl" data-n="${n}" type="number" min="1" value="${NOW.lvl[n]??1}"></td></tr>`).join("");
+ $("nowBox").innerHTML='<tr><th>Kutu</th><th class="r">Seviye</th></tr>'+used.map(p=>`<tr><td>${TR[p]}</td><td class="r"><input aria-label="${TR[p]} kutu seviyesi" data-k="box" data-n="${p}" type="number" min="0" value="${NOW.box[p]??0}"></td></tr>`).join("");}
+function drawNow(){nowTables();const o=cfg();const s={...o,cnt:NOW.cnt,lvl:NOW.lvl,box:NOW.box,leek:num("nowLeek")};
+ const a=analyze(s),b=a.b,target=o.mode==="rate"?o.val:0,used=a.ch.reduce((x,n)=>x+(NOW.cnt[n]||0),0),sl=num("slots");
+ $("nowFigs").innerHTML=fig(fmt(a.rate)+"/sn","şu an "+TR[o.t])+fig(target?fmt(target)+"/sn":"—","hedef")+fig(target?Math.min(999,Math.round(a.rate/target*100))+"%":"—","hedefin ne kadarı")+fig(`${used} / ${sl}`,"istasyon yeri",used>sl);
+ const why={missing:`<b>${TR[b.n||o.t]}</b> istasyonu yok, hat son ürüne ulaşmıyor.`,prod:`Seni yavaşlatan: <b>${TR[b.n]}</b> istasyonunun seviyesi.`,in:`Seni yavaşlatan: <b>${TR[b.n]}</b> giriş kolu. Girdi kutuları küçük.`,out:`Seni yavaşlatan: <b>${TR[b.n]}</b> çıkış kolu. Ürün kutusu küçük.`,belt:"Seni yavaşlatan: bant. Üzerinde çok kutu var.",leek:"Seni yavaşlatan: çiftlikler. Pırasa yetmiyor."}[b.kind];
+ const done=target&&a.rate>=target;$("nowWhy").className="alert"+(done?" ok":"");$("nowWhy").innerHTML=done?"Hedefe ulaşıyorsun. Hedefi yükselt ya da Prestij zamanı sekmesine bak.":why;
+ const st=nextSteps(s,target,12);
+ $("nowSteps").innerHTML=st.length?st.map(x=>`<li><span>${x.txt}<small>sonra ${fmt(x.rate)}/sn</small></span><span class="c">${isNaN(x.cost)?"":"≈ "+fmt(x.cost)}</span></li>`).join("")+(!isNaN(st[st.length-1].cost)?`<li class="tot"><span><b>Toplam</b></span><span class="c">≈ ${fmt(st[st.length-1].total)}</span></li>`:""):'<li><span>Yapacak bir şey yok, hedefe ulaşıyorsun.</span><span></span></li>';}
+
+function drawCoins(){const c=coinPlan(num("budget"),$("ctgt").value,$("spare").checked),t=$("ctgt").value;
+ const name=k=>({maxf:"Maks. Fabrika",fab:"Fabrika Üretimi",leek:"Pırasa Üretimi",happy:"Mutlu Müşteriler",grab:"Alma Hızı",belt:"Bant Hızı"})[k]||"Ürün yükseltmesi · "+TR[k.slice(3)];
+ const agg=new Map();for(const [k,cost]of c.buys){const x=agg.get(k)||{n:0,c:0};x.n++;x.c+=cost;agg.set(k,x)}
+ $("buyList").innerHTML=agg.size?[...agg].map(([k,x])=>`<li><span>${name(k)} <b>→ seviye ${x.n}</b></span><span class="c">${nf.format(x.c)}</span></li>`).join("")+`<li><span><b>Toplam</b></span><span class="c">${nf.format(num("budget")-c.left)}</span></li>`:"<li><span>Bütçe ilk adıma yetmiyor.</span><span></span></li>";
+ $("coinFigs").innerHTML=fig("×"+fmt(c.M),TR[t]+" değeri")+fig("×"+nf.format(c.fm),"istasyon hızı")+fig(c.slots+" yer",`hat ${c.need} istiyor`,c.need>c.slots)+fig(nf.format(c.left),"artan");}
+
+function drawPres(){const t=num("ptime"),g=num("pgap"),a=num("pold"),n=num("pnow"),now=(n-a)/Math.max(g,1e-9),avg=n/Math.max(t,1e-9),go=now<avg;
+ $("verdict").className="verdict"+(go?" go":"");$("verdict").textContent=go?"Prestij yap":"Devam et";
+ $("vwhy").textContent=`Şu an dakikada ${r2(now)} pırasaparası ekleniyor; tur ortalaması dakikada ${r2(avg)}. ${go?"Artış ortalamanın altına düştü, yeni tur daha hızlı kazandırır.":"Artış hâlâ ortalamanın üstünde."}`;}
+$("coinT").innerHTML='<tr><th>Tur geliri</th><th class="r">Pırasaparası</th></tr>'+[5e6,1e7,1e8,1e9,1e12,1e15,1e18,1e21,1e24,1e27,1e30].map(v=>`<tr><td>${fmt(v)}</td><td class="r">${nf.format(coins(v))}</td></tr>`).join("");
+$("ladderT").innerHTML='<tr><th>#</th><th>Ürün</th><th class="r">Değer</th><th class="r">İstasyon</th></tr>'+chain("Quantum").map((n,i)=>`<tr><td>${i+1}</td><td>${TR[n]}${n==="Barrel"||n==="Chives"?' <span class="hint">ara ürün</span>':""}</td><td class="r">×${nf.format(Math.round(SELL[n]/raw[n]*10)/10)}</td><td class="r">${fmt(STCOST(i))}</td></tr>`).join("");
+$("steps").innerHTML=[
+"<b>Prestijden sonra:</b> Prestij harcaması sekmesindeki sırayla al. Önce Maks. Fabrika (hat sığacak kadar), sonra ürün yükseltmeleri.",
+"<b>İlk istasyon:</b> Pırasa Çorbası. Birkaç kez Dokun x2 al, sonra ikinci çiftliği aç.",
+"<b>Sonraki istasyonlar:</b> Kek, Atomik, Varil, Altın, Ultra, Frenk Soğanı, Rafine, Canavar, XXL, Kuantum. Her yeni ürün pırasa başına değeri yaklaşık ikiye katlar.",
+"<b>Her birkaç dakikada:</b> Sıradaki adımlar sekmesine istasyon seviyelerini gir ve listedeki ilk işi yap. Darboğaz dışındaki yükseltmeler para kaybıdır.",
+"<b>Kutular:</b> bir kol sürekli çalışıyorsa ya da 'Bant dolu!' görürsen o ürünün kutusunu büyüt. Çıkış kolu prestijsiz saniyede 1,25 kutu taşır.",
+"<b>Prestij:</b> Prestij zamanı sekmesi 'Prestij yap' deyince bas. İlk 5 milyon gelir tek başına 40 pırasaparası verir; erken turlarda kısa turlar kârlı olabilir."].map(s=>`<li>${s}</li>`).join("");
+
+const sumSet=()=>{const o=cfg();$("setSum").textContent=`${TR[o.t]} · ${o.mode==="lvl"?"Lvl "+o.val:fmt(o.val)+"/sn"} · Alma ${o.grab} · Bant ${o.belt}`};
+$("setTog").addEventListener("click",()=>{const f=$("setForm"),on=!f.classList.contains("open");f.classList.toggle("open",on);$("setTog").setAttribute("aria-expanded",on)});
+const drawAll=()=>{sumSet();drawLine();drawNow();drawCoins();drawPres()};
+$("setForm").addEventListener("input",()=>{saveSet();sumSet();drawLine();drawNow()});
+$("mode").addEventListener("change",()=>{$("tval").value=$("mode").value==="lvl"?50:20;saveSet();drawLine();drawNow()});
+$("nowForm").addEventListener("input",e=>{const el=e.target;if(el.dataset.k){NOW[el.dataset.k][el.dataset.n]=parseFloat(el.value)||0;saveNow()}else saveSet();drawNow()});
+$("fillRec").addEventListener("click",()=>{recFill();saveNow();nowTables(true);drawNow()});
+$("fillZero").addEventListener("click",()=>{NOW={cnt:{},lvl:{},box:{}};saveNow();nowTables(true);drawNow()});
+$("coinForm").addEventListener("input",()=>{saveSet();drawCoins()});
+$("presForm").addEventListener("input",()=>{saveSet();drawPres()});
+for(const f of document.querySelectorAll("form"))f.addEventListener("submit",e=>e.preventDefault());
+const VIEWS=["durum","hat","harcama","zaman","rehber"],FULL=["harcama","zaman","rehber"];
+function show(v){if(!VIEWS.includes(v))v="durum";
+ for(const x of VIEWS)$("v-"+x).classList.toggle("on",x===v);
+ for(const a of document.querySelectorAll(".tabs a")){if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
+ document.body.classList.toggle("full",FULL.includes(v));store.set("pirasa-tab",v);}
+for(const a of document.querySelectorAll(".tabs a"))a.addEventListener("click",e=>{e.preventDefault();const v=a.getAttribute("href").slice(1);show(v);try{history.replaceState(null,"","#"+v)}catch(err){}window.scrollTo(0,0)});
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):store.get("pirasa-tab","durum"));drawAll();
+
+function drawIcon(){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
+ const bg=g.createLinearGradient(0,0,0,256);bg.addColorStop(0,"#57b236");bg.addColorStop(1,"#2e7d1a");g.fillStyle=bg;g.beginPath();g.roundRect(0,0,256,256,56);g.fill();
+ g.fillStyle="#2c2f36";g.fillRect(0,196,256,60);g.fillStyle="#3d414b";for(let x=8;x<256;x+=32)g.fillRect(x,196,6,60);
+ g.fillStyle="#f4f7e8";g.beginPath();g.moveTo(108,230);g.quadraticCurveTo(112,140,128,96);g.quadraticCurveTo(144,140,148,230);g.closePath();g.fill();
+ g.fillStyle="#c6eba8";g.beginPath();g.moveTo(128,104);g.quadraticCurveTo(84,70,62,20);g.quadraticCurveTo(112,40,128,96);g.fill();g.beginPath();g.moveTo(128,104);g.quadraticCurveTo(172,70,194,20);g.quadraticCurveTo(144,40,128,96);g.fill();
+ g.fillStyle="#e6f6d4";g.beginPath();g.moveTo(128,112);g.quadraticCurveTo(114,60,128,14);g.quadraticCurveTo(142,60,128,112);g.fill();
+ return c.toDataURL("image/png")}
+(async()=>{try{if(!window.claude||!window.claude.use)return;const d=await window.claude.use("desktop");const btn=$("inst");
+ if(d&&d.app&&d.window){d.app.dock.setIcon(drawIcon()).catch(()=>{});d.window.setOptions({titleBarStyle:"hiddenInset",dragHeight:52,width:1240,height:860,minWidth:380,minHeight:520}).catch(()=>{});document.documentElement.style.setProperty("--tl","72px");return}
+ const offer=async st=>{if(st==="opened"||st==="cancelled")return;const open=st==="installed"&&d.install.open;
+  if(open||st==="available"){btn.hidden=false;btn.textContent=open?"Uygulamayı aç":"Uygulama olarak yükle";btn.onclick=()=>d.install[open?"open":"request"]().then(offer,()=>{})}else btn.hidden=true};
+ if(d&&d.install)offer(await d.install.state())}catch(e){}})();
+}
+</script>
+</body>
+</html>
