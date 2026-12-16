@@ -1,35 +1,39 @@
 # Pırasa Fabrikası Rehberi
 
-Leek Factory Tycoon (Pırasa Dünyası) için Türkçe hesaplayıcı.
+Leek Factory Tycoon (Pırasa Dünyası) için Türkçe üretim ve prestij hesaplayıcı.
 
-Sayfa: https://yunuskorkmaz.github.io/pirasa-fabrikasi-rehberi/
+**Canlı demo:** https://yunuskorkmaz.github.io/pirasa-fabrikasi-rehberi/
 
-## Ne hesaplar
+## Özellikler
 
-- Sıradaki adımlar
-- Hat planı
-- Kutu seviyeleri
-- Prestij harcaması ve prestij zamanı
+- Sıradaki adımlar: üretimi neyin yavaşlattığı ve sırayla yapılacaklar
+- Hat planı: hedef için istasyon ve kutu seviyeleri
+- Prestij harcaması: bütçeyi öncelik sırasıyla dağıtma
+- Prestij zamanı: iki okumayla karar
+- Girdiler tarayıcıda saklanır; yedek kodu ya da dosyayla geri yükleme
+- Çevrimdışı çalışır (service worker)
 
-Girdiler tarayıcıda saklanır.
+## Teknolojiler
 
-## Kurulum
+HTML, CSS, JavaScript (tek dosya), web app manifest, service worker.
 
-Derleme adımı yok. `index.html` dosyasını açın ya da klasörü bir statik sunucuyla yayınlayın:
+## Kurulum ve çalıştırma
+
+Derleme adımı yok.
 
 ```sh
 python3 -m http.server 8000
 ```
 
+## Test
+
+Otomatik test yok.
+
 ## Ekran görüntüsü
 
-<!-- docs/screenshot.png ya da GIF ekleyin: ![Ekran görüntüsü](docs/screenshot.png) -->
+<!-- ![Ekran görüntüsü](docs/screenshot.png) -->
 _Eklenecek._
 
-## Teknolojiler
+## Durum ve lisans
 
-HTML, CSS, JavaScript; web app manifest ve service worker.
-
-## Lisans
-
-Bu repoda lisans dosyası yok.
+Yayında. Lisans dosyası yok.
